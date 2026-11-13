@@ -38,6 +38,19 @@ def test_light_stem_collapses_a_second_unrelated_word_family():
     assert light_stem("المدرسين") == light_stem("مدرسون") == "مدرس"
 
 
+def test_light_stem_collapses_a_sound_plural_with_an_attached_possessive_pronoun():
+    """مرشديهم ("their advisors") is exactly the real gap this repo's own eval set found on page 3
+    of the SQU document (see README): the sound masculine plural -ين loses its ن before a
+    possessive pronoun, so the combined suffix to strip is -يهم, three letters, not -هم, two --
+    stripping only -هم leaves "مرشدي", one letter short of the shared stem.
+    """
+    assert light_stem("مرشديهم") == light_stem("المرشد") == light_stem("مرشده") == "مرشد"
+
+
+def test_light_stem_collapses_other_possessive_pronoun_suffixes():
+    assert light_stem("كتابكم") == light_stem("كتابنا") == light_stem("الكتاب") == "كتاب"
+
+
 def test_light_stem_does_not_collapse_an_irregular_broken_plural():
     """الطلاب ("the students", broken plural) does not reduce to طالب -- it's a genuinely
     different letter pattern, not an affix. No light stemmer handles this; true root extraction

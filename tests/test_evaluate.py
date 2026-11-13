@@ -14,7 +14,7 @@ PDF = Path(__file__).resolve().parent.parent / "data" / "squ_academic_system.pdf
 
 def test_run_produces_one_scored_row_per_eval_query():
     result = run(PDF)
-    assert len(result["per_query"]) == 8
+    assert len(result["per_query"]) == 13
     for row in result["per_query"]:
         for pipeline in ("arabic", "naive"):
             assert 0.0 <= row[pipeline]["recall@5"] <= 1.0

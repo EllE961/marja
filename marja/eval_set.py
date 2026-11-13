@@ -1,4 +1,4 @@
-"""8 hand-built queries against the real SQU document, each checked by hand.
+"""13 hand-built queries against the real SQU document, each checked by hand.
 
 Gold pages were found independently of either retriever: by substring-searching
 the raw, un-normalised page text for the query's bare root (e.g. "تأجيل" is a
@@ -7,9 +7,10 @@ search over the root recovers every inflection without needing a stemmer to
 define its own ground truth). Queries then use a *different* surface form of
 that root than the ones literally on the page -- a different prefix, suffix,
 or both -- so a retriever that does not normalise and stem has no exact token
-to match against. Two queries (6, 7) deliberately use the bare, unmodified
-root as a control: naive token matching can in principle succeed here, and
-whether it actually does is part of the result, not assumed.
+to match against. Three queries (6, 7, 8) deliberately use the bare root or
+a suffix already present verbatim in the corpus, as a control: naive token
+matching can in principle succeed here, and whether it actually does is part
+of the result, not assumed.
 """
 
 from __future__ import annotations
@@ -35,9 +36,9 @@ EVAL_QUERIES: list[EvalQuery] = [
     ),
     EvalQuery(
         "وللمرشدين", [3, 23, 44],
-        "academic advisor -- prefix و+لل + plural suffix ين; "
-        "page 3's surface form (مرشديهم) has a 3rd-person-plural possessive "
-        "this stemmer's suffix list does not cover, a real, known miss",
+        "academic advisor -- prefix و+لل + plural suffix ين; page 3's surface form "
+        "(مرشديهم) needs the possessive-pronoun suffix extension in arabic.py's "
+        "_POSSESSIVE_SUFFIXES (a real gap this eval set found before it was added)",
     ),
     EvalQuery(
         "بالممانعة", [17],
@@ -61,5 +62,34 @@ EVAL_QUERIES: list[EvalQuery] = [
         "plural suffix ات only, no prefix -- also literally present verbatim "
         "on several gold pages, so this one does not discriminate the two "
         "pipelines as sharply as the others; kept and reported as such",
+    ),
+    # Added in a second pass, same document, same methodology -- the "one document, 8 queries"
+    # limitation this repo originally shipped with was a real, stated gap, and adding more
+    # hand-checked queries from the same real text (rather than a second, unavailable document)
+    # was the honestly-achievable next step.
+    EvalQuery(
+        "وللتحويل", [6, 16, 17, 18, 24, 25],
+        "(course/program) transfer -- prefix و+لل stripped; 6 gold pages, only 5 fit in top-5",
+    ),
+    EvalQuery(
+        "تظلمها", [7, 59, 60],
+        "her grievance/appeal -- possessive suffix ها stripped, no prefix",
+    ),
+    EvalQuery(
+        "والغش", [53, 54, 55, 60],
+        "and cheating -- prefix وال stripped down to a 2-letter stem (غش), the shortest stem "
+        "in this eval set",
+    ),
+    EvalQuery(
+        "تأديبهم", [20, 31, 32, 53],
+        "their discipline -- possessive suffix هم stripped (the fix from the previous pass, "
+        "confirmed generalising to a second word family, not just the one it was found on)",
+    ),
+    EvalQuery(
+        "وبالمنحة", [17],
+        "with the grant/scholarship -- compound prefix و+بال stripped down to a short stem "
+        "(منح) that also matches unrelated words elsewhere in the document; the single gold "
+        "page still lands in the top 5, but at rank 2 with 3 false positives ahead and behind "
+        "it, a real precision cost of short stems this repo reports rather than hides",
     ),
 ]

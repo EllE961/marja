@@ -49,7 +49,17 @@ def tokenize(text: str) -> list[str]:
 # Larkey, Ballesteros & Connell (2002), Table 2. Longest match first within each list; a strip is
 # only applied if at least MIN_STEM letters remain, so short words aren't stemmed to nothing.
 _PREFIXES = ["بال", "كال", "فال", "وال", "لل", "ال", "و"]
-_SUFFIXES = ["ية", "ين", "ون", "ات", "ها", "ان", "ة", "ه", "ي"]
+_LIGHT10_SUFFIXES = ["ية", "ين", "ون", "ات", "ها", "ان", "ة", "ه", "ي"]
+# Attached possessive pronouns (-هم "their", -كم "your [pl.]", -هن/-كن [fem. pl.], -نا "our") are
+# not in the base Light10 table above -- they were the real, measured gap this repo's own eval
+# found (see README's "the suffix list has a real, found gap"): "مرشديهم" ("their advisors")
+# wasn't reducing to the same stem as "المرشد". Added here as an explicit, documented extension
+# beyond the published minimal list, not folded silently into it. The sound masculine plural
+# -ين loses its ن before a possessive suffix (مرشدين -> مرشديهم), so the 3-letter combined forms
+# must be tried before the bare 2-letter pronoun or "مرشديهم" only loses -هم and stops at
+# "مرشدي", one letter short of "مرشد" -- caught by test_arabic.py, not assumed.
+_POSSESSIVE_SUFFIXES = ["يهم", "يكم", "يهن", "يكن", "ينا", "هم", "كم", "هن", "كن", "نا"]
+_SUFFIXES = _LIGHT10_SUFFIXES[:6] + _POSSESSIVE_SUFFIXES + _LIGHT10_SUFFIXES[6:]
 MIN_STEM = 2
 MAX_PREFIX_ROUNDS = 2  # و ("and") compounds with a second prefix (وبال, وكال, ...): the paper's
                        # list has no 4-letter entry for every such combination, so two rounds of
