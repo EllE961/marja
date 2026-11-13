@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marja"
+version = "0.1.0"
+description = "Arabic RAG, from scratch, over SQU's real public academic regulations: light stemming (Larkey et al. 2002) measured against naive tokenization, with citations exact to the source PDF page."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "pymupdf>=1.23",
+  "fastapi>=0.100",
+  "uvicorn>=0.23",
+  "matplotlib>=3.7",
+  # marja's retriever, not a vendored copy of it:
+  # dev: pip install -e ../sift-rag, then pip install -e . here
+  # clean clone: pip install "sift-rag @ git+https://github.com/EllE961/sift-rag.git"
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "httpx>=0.24", "ruff>=0.1"]
+
+[tool.setuptools.packages.find]
+include = ["marja*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E731", "B905", "SIM108", "UP007"]
