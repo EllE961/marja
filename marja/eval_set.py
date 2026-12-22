@@ -25,6 +25,9 @@ class EvalQuery:
     note: str
 
 
+# Queries 6, 7 and 8: left out of the stemming-required subset.
+CONTROL_QUERIES = frozenset({"امتحان", "تخرج", "امتحانات"})
+
 EVAL_QUERIES: list[EvalQuery] = [
     EvalQuery(
         "والتأجيل", [27, 30, 41, 48, 49],

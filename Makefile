@@ -7,7 +7,7 @@ PY ?= python
 help:
 	@echo "eval figures gif test lint"
 
-eval:               ## the 8-query eval set, Arabic-aware vs. naive, over the real SQU PDF -> results/eval.json
+eval:               ## the 13-query eval set, Arabic-aware vs. naive, over the real SQU PDF -> results/eval.json
 	$(PY) -m marja.evaluate
 
 figures:             ## README figure -> docs/assets/

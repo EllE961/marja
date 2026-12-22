@@ -1,4 +1,4 @@
-"""Run the 8-query eval set against both analyzers and save it.
+"""Run the 13-query eval set against both analyzers and save it.
 
     python -m marja.evaluate --pdf data/squ_academic_system.pdf --out results/eval.json
 """
@@ -9,7 +9,7 @@ import argparse
 import json
 from pathlib import Path
 
-from marja.eval_set import EVAL_QUERIES, EvalQuery
+from marja.eval_set import CONTROL_QUERIES, EVAL_QUERIES, EvalQuery
 from marja.ingest import load_pdf
 from marja.retrieval import ArabicAnalyzer, NaiveAnalyzer, build_index, search
 
@@ -54,7 +54,7 @@ def run(pdf_path: Path, k: int = 5) -> dict:
         vals = [r[pipeline][metric] for r in rows]
         return sum(vals) / len(vals) if vals else 0.0
 
-    stemming_required = [r for r in per_query if r["query"] not in ("امتحان", "تخرج")]
+    stemming_required = [r for r in per_query if r["query"] not in CONTROL_QUERIES]
     summary = {
         "n_pages": len(pages),
         "n_queries": len(per_query),

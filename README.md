@@ -7,7 +7,7 @@ from scratch, measured against naive token matching on the same pages, the same 
 but the analyzer changed.**
 
 ![python](https://img.shields.io/badge/python-3.10+-1f1d1b?style=flat-square&labelColor=0d0c0b)
-![tests](https://img.shields.io/badge/tests-18%20passing-3987e5?style=flat-square&labelColor=0d0c0b)
+![tests](https://img.shields.io/badge/tests-19%20passing-3987e5?style=flat-square&labelColor=0d0c0b)
 ![license](https://img.shields.io/badge/license-MIT-1f1d1b?style=flat-square&labelColor=0d0c0b)
 
 <img src="docs/assets/demo.gif" width="100%" alt="a prefixed, suffixed Arabic query gets its affixes stripped live, ranked SQU document pages slide into place, and the matched word is highlighted in the real source text -- while the naive pipeline finds nothing">
@@ -48,21 +48,21 @@ data anywhere in this repo -- and measures, rather than asserts, what it buys.
 
 | | recall@5, all 13 queries | recall@5, 10 queries that need stemming | MRR, all 13 queries |
 |---|---|---|---|
-| **Arabic-aware** | **0.811** | **0.908** | **0.962** |
-| naive | 0.057 | 0.026 | 0.231 |
+| **Arabic-aware** | **0.811** | **0.963** | **0.962** |
+| naive | 0.057 | 0.000 | 0.231 |
 
 <img src="docs/assets/recall_by_query.png" width="100%" alt="recall@5 per query, Arabic-aware vs. naive, same BM25 math and same pages">
 
 Ten of the thirteen queries use a different prefix or suffix than the one actually printed on the gold
 page -- "and-for-the-postponement" where the page says "the-postponement", "with-the-no-objection"
-where the page says "no-objection". On those, naive token matching is close to blind (0.026 recall@5):
-without stripping the affix, the query's exact token almost never appears verbatim anywhere in the
-corpus. The three control queries (q6-q8) use the bare root or a suffix already present verbatim in the
-corpus, specifically to test whether exact matching alone would already work once hamza and diacritic
+where the page says "no-objection". On those, naive token matching finds nothing (0.000 recall@5):
+without stripping the affix, no gold page ever reaches its top 5. That zero is partly by construction,
+since these queries were written so that exact matching would struggle. The three control queries
+(q6-q8) use the bare root or a suffix already present verbatim in the corpus, specifically to test whether exact matching alone would already work once hamza and diacritic
 spelling variants are normalised -- and even there naive isn't zero, because of real surface variation
-(see Limitations). The headline number is the 10-query subset: **0.908 vs 0.026 recall@5, identical
-retriever, identical pages, only the analyzer differs.** Two of the ten (q1, q9) don't quite reach 1.0
-recall@5 because their gold set has more pages than fit in the top 5 (5 and 6 gold pages
+(see Limitations). The headline number is therefore all 13 queries, controls included: **0.811 vs
+0.057 recall@5, identical retriever, identical pages, only the analyzer differs.** Two of the ten
+(q1, q9) don't quite reach 1.0 recall@5 because their gold set has more pages than fit in the top 5 (5 and 6 gold pages
 respectively) -- not a miss, a k=5 ceiling. A different query (وبالمنحة, "with the grant") does reach
 1.0 recall but at rank 2, behind a false positive: its stem (منح, just 3 letters after stripping a
 3-letter prefix) also matches unrelated words elsewhere in the document -- 4 of its top-5 results are
@@ -83,7 +83,7 @@ genuinely marks, so "cited to page N" is an exact claim instead of an approximat
 coarser retrieval unit than a paragraph- or sentence-level chunker would give; see `marja/ingest.py`.
 
 **Two analyzers, one retriever.** Swapping only the analyzer -- not reimplementing BM25 twice, not
-hand-waving a "naive baseline" -- is what makes the 0.908 vs. 0.026 comparison mean something rather
+hand-waving a "naive baseline" -- is what makes the 0.811 vs. 0.057 comparison mean something rather
 than being two different systems that happen to produce different numbers for unknown reasons.
 
 ## Repository map
@@ -93,7 +93,7 @@ marja/
   arabic.py       normalisation + Light10 light stemming, from scratch, unit-tested on real word families
   ingest.py       PDF -> per-page passages (the chunking unit, and why)
   retrieval.py    ArabicAnalyzer / NaiveAnalyzer wrapping sift-rag's real BM25Index
-  eval_set.py     8 hand-built queries, gold pages found independently of either retriever
+  eval_set.py     13 hand-built queries, gold pages found independently of either retriever
   evaluate.py     CLI -> results/eval.json
 web/              the animated retrieval UI recorded above -- vanilla HTML/CSS/JS, no framework,
                   real measured data embedded in web/data.js, nothing mocked for the demo
@@ -111,8 +111,8 @@ tests/              arabic.py against real word families; retrieval.py against a
 pip install "sift-rag @ git+https://github.com/EllE961/sift-rag.git"
 pip install -e ".[dev]"
 
-make test       # 18 tests, synthetic + real-PDF integration, runs in CI
-make eval         # the 8-query eval set on the real SQU PDF -> results/eval.json
+make test       # 19 tests, synthetic + real-PDF integration, runs in CI
+make eval         # the 13-query eval set on the real SQU PDF -> results/eval.json
 make figures        # the chart above -> docs/assets/
 make gif              # re-record the animated UI (needs local Chrome/Chromium)
 ```
@@ -139,8 +139,8 @@ make gif              # re-record the animated UI (needs local Chrome/Chromium)
 - **Grown from 8 to 13 queries, same document.** Each is still checked by hand against the real text
   (`marja/eval_set.py`), which is also why this isn't 50 -- hand-verified gold labels don't scale past
   a few dozen without becoming the unreliable thing they were meant to avoid. The 5 added queries used
-  the same substring-independent gold-labelling method as the original 8 and moved the headline number
-  from 0.792 vs. 0.048 to 0.908 vs. 0.026 recall@5, in the same direction, not just more of the same.
+  the same substring-independent gold-labelling method as the original 8. Over all
+  queries, recall@5 went from 0.664 vs. 0.093 (8 queries, before the suffix fix) to 0.811 vs. 0.057 (13 queries, after it), so the gap held.
   A second SQU document (distinct from the one that was downloaded and rejected below) remains the
   natural next step for a genuinely independent check, and is not something this repo has access to yet.
 - **A second document was downloaded and rejected.** اللائحة التنفيذية لقانون الجامعة (97 pages) uses a
